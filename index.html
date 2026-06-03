@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Penggajian Resto DELICIOUS</title>
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --card-bg: #141414;
+            --card-bg-light: #1f1f1f;
+            --primary-red: #dc2626;
+            --primary-red-hover: #b91c1c;
+            --red-glow: rgba(220, 38, 38, 0.15);
+            --gold: #ffb703;
+            --gold-glow: rgba(255, 183, 3, 0.15);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #2d2d2d;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 0%, #260a0a 0%, var(--bg-color) 75%);
+            color: var(--text-main);
+            padding: 20px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            border: 1px solid var(--border-color);
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .dashboard-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .icon-glow {
+            font-size: 28px;
+            background: var(--red-glow);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+        h2 {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .main-layout-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            width: 100%;
+        }
+
+        .layout-left, .layout-right {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            width: 100%;
+        }
+
+        .add-member-box {
+            background-color: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        .add-member-box h3 {
+            font-size: 13px;
+            color: var(--gold);
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .add-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .input-group {
+            width: 100%;
+        }
+        .add-form input, .add-form select {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--card-bg-light);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        .add-form input:focus, .add-form select:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px var(--gold-glow);
+        }
+        .add-form button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-red);
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .add-form button:hover { background-color: var(--primary-red-hover); }
+
+        .role-section {
+            background-color: rgba(20, 20, 20, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+        .role-title {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding-left: 10px;
+            border-left: 4px solid var(--primary-red);
+            text-transform: uppercase;
+        }
+        .table-responsive { 
+            width: 100%;
+            overflow-x: auto; 
+            -webkit-overflow-scrolling: touch;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            text-align: left; 
+            white-space: nowrap;
+        }
+        th {
+            background-color: var(--card-bg-light);
+            color: var(--text-muted);
+            padding: 12px 14px;
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            color: #e5e7eb;
+        }
+        .duty-input {
+            width: 100px;
+            padding: 8px;
+            background-color: #0d0d0d;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: #fff;
+            font-weight: 700;
+            text-align: center;
+        }
+        .duty-input:focus { border-color: var(--gold); outline: none; }
+
+        .status-text { font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 4px; }
+        .status-text.text-danger { background-color: rgba(220, 38, 38, 0.15); color: #ef4444; }
+        .status-text.text-warning { background-color: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .status-text.text-success { background-color: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .gaji-final { font-weight: 700; color: var(--gold); }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #4b5563;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 6px;
+        }
+        .btn-delete:hover { color: #ef4444; }
+
+        .payout-details-box {
+            background-color: #141414;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        .capture-zone { background-color: #0a0a0a; padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .payout-header-inside {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .payout-header-inside h3 { font-size: 13px; color: var(--gold); text-transform: uppercase; }
+        
+        .badge-live {
+            font-size: 10px;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            padding: 2px 8px;
+            border-radius: 20px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .badge-live.syncing {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .capture-summary-flex {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .capture-card-mini {
+            background: rgba(255,255,255,0.02);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        .highlight-gold-mini {
+            border-color: rgba(255, 183, 3, 0.3);
+            background: var(--gold-glow);
+        }
+        .mini-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+        .mini-value { font-size: 18px; font-weight: 800; color: #fff; margin-top: 2px; }
+        .text-gold { color: var(--gold) !important; }
+
+        .action-buttons-flex { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+        .btn-share { background-color: #1f1f1f; border: 1px solid var(--border-color); }
+        .btn-share:hover { background-color: #2d2d2d; }
+        .btn-screenshot { background-color: var(--primary-red); border: none; }
+        .btn-screenshot:hover { background-color: var(--primary-red-hover); }
+        .btn-share, .btn-screenshot, .btn-archive, .btn-delete-archive {
+            padding: 12px;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .summary-box {
+            background-color: rgba(0,0,0,0.4);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .summary-left-group { display: flex; flex-direction: column; gap: 12px; }
+        .summary-card {
+            background-color: var(--card-bg-light);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .highlight-card { border-color: rgba(255, 183, 3, 0.3); background-image: linear-gradient(135deg, var(--card-bg-light) 0%, rgba(255,183,3,0.02) 100%); }
+        .card-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+        .card-value { font-size: 20px; font-weight: 800; color: #fff; }
+        .card-value.text-gold { color: var(--gold); font-size: 24px; }
+
+        .archive-date-form {
+            background-color: var(--card-bg-light);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        .archive-date-form h4 { font-size: 12px; color: var(--gold); margin-bottom: 10px; text-transform: uppercase; }
+        .date-inputs-flex { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .date-field { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .date-field label { font-size: 10px; color: var(--text-muted); }
+        .date-field input[type="date"] {
+            background-color: #0d0d0d;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            width: 100%;
+        }
+        .date-divider { color: var(--text-muted); font-size: 12px; }
+        .btn-archive { background-color: var(--gold); color: #000; width: 100%; border: none; }
+        .btn-archive:hover { background-color: #b89327; }
+
+        .history-box {
+            background-color: transparent;
+            border: 1px dashed var(--border-color);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .history-box h3 { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; }
+        .history-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        .history-controls select {
+            padding: 10px;
+            background-color: var(--card-bg-light);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 6px;
+            font-size: 13px;
+            width: 100%;
+        }
+        .btn-delete-archive { background-color: rgba(220, 38, 38, 0.1); color: #ef4444; border: 1px solid rgba(220, 38, 38, 0.2); }
+
+        .history-display {
+            background-color: #0d0d0d;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        @media (min-width: 600px) {
+            .dashboard-container { padding: 25px; }
+            h2 { font-size: 24px; }
+            .add-form { flex-direction: row; }
+            .input-group { flex: 1; }
+            .add-form button { width: auto; padding: 12px 24px; }
+            .action-buttons-flex { flex-direction: row; }
+            .capture-summary-flex { flex-direction: row; justify-content: space-between; }
+            .capture-card-mini { flex: 1; }
+            .history-controls { flex-direction: row; }
+            .history-controls select { width: auto; min-width: 255px; }
+            .summary-left-group { flex-direction: row; }
+            .summary-card { flex: 1; }
+        }
+
+        @media (min-width: 1024px) {
+            .summary-box { flex-direction: row; justify-content: space-between; align-items: center; }
+            .summary-left-group { flex: 1; }
+            .archive-date-form { width: 400px; }
+        }
+
+        .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="header-logo">
+            <span class="icon-glow">🍽️</span>
+            <div>
+                <h2>Dashboard Penggajian DELICIOUS RESTO</h2>
+                <p class="subtitle">Sistem Manajemen Gaji & Rekap Real-Time Anggota Resto</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-layout-grid">
+        <div class="layout-left">
+            <div class="add-member-box">
+                <h3>✨ + Tambah Anggota Baru</h3>
+                <div class="add-form">
+                    <div class="input-group">
+                        <input type="text" id="newEmpName" placeholder="Nama Karyawan Baru / ID...">
+                    </div>
+                    <div class="input-group">
+                        <select id="newEmpRole">
+                            <option value="" disabled selected>-- Pilih Jabatan --</option>
+                            <option value="CEO">CEO ($210.000)</option>
+                            <option value="Direktur">Direktur ($190.000)</option>
+                            <option value="Wakil Direktur">Wakil Direktur ($175.000)</option>
+                            <option value="Chef">Chef ($140.000)</option>
+                            <option value="Staff">Staff ($125.000)</option>
+                        </select>
+                    </div>
+                    <button type="button" id="btnAddMember">Tambah ke List</button>
+                </div>
+            </div>
+
+            <div id="roleSectionsContainer"></div>
+        </div>
+
+        <div class="layout-right">
+            <div class="payout-details-box">
+                <div id="payoutCaptureArea" class="capture-zone">
+                    <div class="payout-header-inside">
+                        <h3>📋 Rincian Karyawan Cair Gaji (Ada Jam Duty)</h3>
+                        <span id="syncBadge" class="badge-live">Koneksi Cloud Aman</span>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Staf</th>
+                                    <th>Jabatan</th>
+                                    <th>Total Jam Duty</th>
+                                    <th>Total Ditransfer</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payoutRows">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: var(--text-muted); font-style: italic; padding: 30px 0;">Belum ada data gaji yang cair.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="captureSummaryArea" class="capture-summary-flex">
+                        <div class="capture-card-mini">
+                            <div class="mini-label">Karyawan Terima Gaji</div>
+                            <div id="captureCountPaid" class="mini-value">0 Orang</div>
+                        </div>
+                        <div class="capture-card-mini highlight-gold-mini">
+                            <div class="mini-label">Total Dana Keluar Resto</div>
+                            <div id="captureTotalCost" class="mini-value text-gold">$0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons-flex">
+                    <button type="button" id="btnSharePayout" class="btn-share">🔗 Salin Teks Gaji</button>
+                    <button type="button" id="btnDownloadImage" class="btn-screenshot">📸 Download Gambar Rekap</button>
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <div class="summary-left-group">
+                    <div class="summary-card">
+                        <span class="card-label">Total Karyawan Aktif</span>
+                        <span id="totalEmployees" class="card-value">0</span>
+                    </div>
+                    <div class="summary-card highlight-card">
+                        <span class="card-label">Total Pengeluaran Gaji</span>
+                        <span id="grandTotal" class="card-value text-gold">$0</span>
+                    </div>
+                </div>
+                
+                <div class="archive-date-form">
+                    <h4>📅 Setup Arsip Mingguan</h4>
+                    <div class="date-inputs-flex">
+                        <div class="date-field">
+                            <label>Mulai</label>
+                            <input type="date" id="archiveStartDate">
+                        </div>
+                        <div class="date-divider">s/d</div>
+                        <div class="date-field">
+                            <label>Selesai</label>
+                            <input type="date" id="archiveEndDate">
+                        </div>
+                    </div>
+                    <button type="button" id="btnArchiveWeek" class="btn-archive">🗄️ Arsipkan & Reset Jam Duty</button>
+                </div>
+            </div>
+
+            <div class="history-box">
+                <h3>🗂️ Riwayat Arsip Gaji Mingguan</h3>
+                <div class="history-controls">
+                    <div class="select-wrapper">
+                        <select id="historySelect">
+                            <option value="" selected>-- Belum ada arsip tersimpan --</option>
+                        </select>
+                    </div>
+                    <button type="button" id="btnDeleteSelectedArchive" class="btn-delete-archive" style="display: none;">🗑️ Hapus Arsip Ini</button>
+                </div>
+                
+                <div id="historyDisplayArea" class="history-display animate-fade-in" style="display: none;">
+                    <div class="history-meta">
+                        <span>Status Dana Terbayar:</span>
+                        <span id="histGrandTotal" class="text-gold" style="font-weight: 700; font-size: 18px;">$0</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Jabatan</th>
+                                    <th>Jam Duty</th>
+                                    <th>Gaji Cair</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyRows"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div> 
+    </div> 
+</div> 
+
+<script>
+// LOAD LIBRARY SCREENSHOT OTOMATIS
+const script = document.createElement('script');
+script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+document.head.appendChild(script);
+
+// ==========================================
+// CONFIGURASI CLOUD LIVE DATABASE STORAGE
+// ==========================================
+const CLOUD_STORAGE_URL = 'https://jsonbin.org/sendy_resto_payroll/data';
+const CLOUD_TOKEN = 'token 8bfd8858-6938-4e31-862d-0b6dc34fa793';
+
+// Array kosong sesuai request, nama diinput manual dari dashboard
+let employees = [];
+let savedDutyTimes = {};
+let gajiArchive = {};
+
+const roleSalaries = { "CEO": 210000, "Direktur": 190000, "Wakil Direktur": 175000, "Chef": 140000, "Staff": 125000 };
+const roleOrder = ["CEO", "Direktur", "Wakil Direktur", "Chef", "Staff"];
+const formatDolar = (angka) => '$' + angka.toLocaleString('id-ID');
+const container = document.getElementById('roleSectionsContainer');
+const payoutRows = document.getElementById('payoutRows');
+const syncBadge = document.getElementById('syncBadge');
+
+let currentGrandTotalGlobal = 0;
+let dataPenerimaGaji = [];
+let isProcessingCloud = false;
+
+async function pushToCloud() {
+    try {
+        syncBadge.innerText = "Syncing...";
+        syncBadge.className = "badge-live syncing";
+        const payload = { savedDutyTimes, gajiArchive, employees };
+        await fetch(CLOUD_STORAGE_URL, {
+            method: 'POST',
+            headers: { 'Authorization': CLOUD_TOKEN, 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        syncBadge.innerText = "Live Terhubung";
+        syncBadge.className = "badge-live";
+    } catch (e) {
+        console.error("Gagal simpan ke cloud:", e);
+        syncBadge.innerText = "Offline Mode";
+    }
+}
+
+async function pullFromCloud(isInitial = false) {
+    if (isProcessingCloud) return;
+    try {
+        if (isInitial) {
+            syncBadge.innerText = "Loading Data...";
+            syncBadge.className = "badge-live syncing";
+        }
+        isProcessingCloud = true;
+        const response = await fetch(CLOUD_STORAGE_URL, {
+            method: 'GET',
+            headers: { 'Authorization': CLOUD_TOKEN }
+        });
+        if (response.ok) {
+            const cloudData = await response.json();
+            if (cloudData && typeof cloudData === 'object') {
+                if (cloudData.employees) {
+                    employees = cloudData.employees.map(emp => {
+                        if(roleSalaries[emp.role]) emp.baseSalary = roleSalaries[emp.role];
+                        return emp;
+                    });
+                }
+                if (cloudData.savedDutyTimes) savedDutyTimes = cloudData.savedDutyTimes;
+                if (cloudData.gajiArchive) gajiArchive = cloudData.gajiArchive;
+            }
+        }
+        syncBadge.innerText = "Live Terhubung";
+        syncBadge.className = "badge-live";
+    } catch (e) {
+        console.error("Gagal ambil data cloud:", e);
+        syncBadge.innerText = "Koneksi Bermasalah";
+    } finally {
+        isProcessingCloud = false;
+        renderDashboard();
+        updateKalkulasi();
+    }
+}
+
+function renderDashboard() {
+    const activeElement = document.activeElement;
+    const activeDataName = activeElement ? activeElement.getAttribute('data-name') : null;
+
+    container.innerHTML = ""; 
+    document.getElementById('totalEmployees').innerText = employees.length;
+
+    if (employees.length === 0) {
+        container.innerHTML = `
+            <div style="text-align: center; color: var(--text-muted); background: rgba(0,0,0,0.2); padding: 40px; border-radius: 10px; border: 1px dashed var(--border-color);">
+                👋 Belum ada karyawan aktif. Yuk tambahkan karyawan baru menggunakan form di atas!
+            </div>`;
+    } else {
+        roleOrder.forEach(role => {
+            const filteredEmp = employees.filter(emp => emp.role === role);
+            
+            if (filteredEmp.length > 0) {
+                const section = document.createElement('div');
+                section.className = "role-section";
+                
+                let rowsHtml = "";
+                filteredEmp.forEach(emp => {
+                    const originalIndex = employees.findIndex(e => e.name === emp.name);
+                    const savedTime = savedDutyTimes[emp.name] || "00:00:00";
+                    
+                    rowsHtml += `
+                        <tr>
+                            <td><strong>${emp.name}</strong></td>
+                            <td>${formatDolar(emp.baseSalary)}</td>
+                            <td>
+                                <input type="text" class="duty-input" data-name="${emp.name}" data-index="${originalIndex}" placeholder="00:00:00" value="${savedTime}">
+                            </td>
+                            <td><span class="status-text text-danger" id="status-${originalIndex}">Tidak Duty</span></td>
+                            <td><span class="gaji-final" id="gaji-${originalIndex}">$0</span></td>
+                            <td style="text-align: center;">
+                                <button type="button" class="btn-delete" onclick="hapusKaryawan('${emp.name}')">✕</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                section.innerHTML = `
+                    <div class="role-title">${role}</div>
+                    <div class="table-responsive"><table><thead><tr><th>Nama</th><th>Gaji Pokok</th><th>Waktu Duty</th><th>Status / Bonus</th><th>Total Gaji</th><th style="text-align:center;">Aksi</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+                `;
+                container.appendChild(section);
+            }
+        });
+    }
+    
+    updateHistoryDropdown();
+
+    if (activeDataName !== null) {
+        const inputToRefocus = document.querySelector(`.duty-input[data-name="${activeDataName}"]`);
+        if (inputToRefocus) {
+            inputToRefocus.focus();
+            const val = inputToRefocus.value;
+            inputToRefocus.value = '';
+            inputToRefocus.value = val;
+        }
+    }
+}
+
+function konversiKeJamDesimal(timeStr) {
+    if (!timeStr || !timeStr.includes(':')) {
+        let num = parseFloat(timeStr);
+        return isNaN(num) ? 0 : num;
+    }
+    const parts = timeStr.split(':');
+    return (parseFloat(parts[0]) || 0) + ((parseFloat(parts[1]) || 0) / 60) + ((parseFloat(parts[2]) || 0) / 3600);
+}
+
+// ==========================================================
+// UPDATE LOGIKA SKEMA PERHITUNGAN BARU ($4.000 & $3.000)
+// ==========================================================
+function updateKalkulasi() {
+    let grandTotal = 0;
+    let paidEmployeesHtml = "";
+    dataPenerimaGaji = [];
+    
+    const inputs = document.querySelectorAll('.duty-input');
+
+    inputs.forEach(input => {
+        const index = parseInt(input.getAttribute('data-index'));
+        const empName = input.getAttribute('data-name');
+        const timeValue = input.value.trim();
+        
+        savedDutyTimes[empName] = timeValue;
+        const emp = employees[index];
+        if (!emp) return; 
+
+        const duty = konversiKeJamDesimal(timeValue);
+        let finalSalary = 0; 
+        let statusText = ""; 
+        let statusClass = ""; 
+        let isEligible = false;
+
+        if (duty <= 0) {
+            finalSalary = 0;
+            statusText = "Belum Ada Jam Duty";
+            statusClass = "text-danger";
+        }
+        else if (duty < 12) {
+            // 🟡 DI BAWAH 12 JAM: Murni hitungan per jam $4.000 / Jam
+            isEligible = true;
+            finalSalary = duty * 4000;
+            statusText = `Gaji Murni per Jam ($4.000/j)`;
+            statusClass = "text-warning";
+        } 
+        else if (duty === 12) {
+            // PAS 12 JAM: Gaji Pokok Penuh murni tanpa bonus
+            isEligible = true;
+            finalSalary = emp.baseSalary;
+            statusText = "Target Tercapai (Gaji Full)";
+            statusClass = "text-success";
+        } 
+        else if (duty > 12) {
+            // 🔵 DI ATAS 12 JAM: Gaji Pokok Penuh + Bonus tambahan terhitung sejak jam ke-10 ($3.000 / Jam)
+            isEligible = true;
+            const kelebihanJamBonus = duty - 10; 
+            const totalBonusOvertime = kelebihanJamBonus * 3000;
+            finalSalary = emp.baseSalary + totalBonusOvertime;
+            
+            statusText = `Gapok Full + Bonus Overtime (+$${Math.round(totalBonusOvertime).toLocaleString('id-ID')})`;
+            statusClass = "text-success";
+        }
+
+        grandTotal += finalSalary;
+        const statusEl = document.getElementById(`status-${index}`);
+        const gajiEl = document.getElementById(`gaji-${index}`);
+        if(statusEl && gajiEl) {
+            statusEl.innerText = statusText;
+            statusEl.className = `status-text ${statusClass}`;
+            gajiEl.innerText = formatDolar(Math.round(finalSalary));
+        }
+
+        if (isEligible && duty > 0) {
+            dataPenerimaGaji.push({ 
+                name: emp.name, 
+                role: emp.role, 
+                duration: timeValue, 
+                totalPayout: formatDolar(Math.round(finalSalary)) 
+            });
+            paidEmployeesHtml += `<tr><td><strong>${emp.name}</strong></td><td><span class="text-gold" style="font-weight:600;">${emp.role}</span></td><td><strong>${timeValue}</strong></td><td><span class="text-gold" style="font-weight:bold;">${formatDolar(Math.round(finalSalary))}</span></td></tr>`;
+        }
+    });
+
+    currentGrandTotalGlobal = grandTotal;
+    payoutRows.innerHTML = paidEmployeesHtml || `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); font-style: italic; padding: 30px 0;">Belum ada data gaji yang cair.</td></tr>`;
+    
+    document.getElementById('grandTotal').innerText = formatDolar(Math.round(grandTotal));
+    document.getElementById('captureCountPaid').innerText = `${dataPenerimaGaji.length} Orang`;
+    document.getElementById('captureTotalCost').innerText = formatDolar(Math.round(grandTotal));
+}
+
+function formatTanggalIndo(dateStr) {
+    if(!dateStr) return "";
+    const options = { day: 'numeric', month: 'short', year: 'numeric' };
+    return new Date(dateStr).toLocaleDateString('id-ID', options);
+}
+
+document.getElementById('btnArchiveWeek').addEventListener('click', async function() {
+    const startDate = document.getElementById('archiveStartDate').value;
+    const endDate = document.getElementById('archiveEndDate').value;
+
+    if (!startDate || !endDate) {
+        alert("Pilih tanggal awal dan tanggal akhir periode dulu di kalender, bro!");
+        return;
+    }
+
+    if (dataPenerimaGaji.length === 0 && currentGrandTotalGlobal === 0) {
+        alert("Gak ada rincian jam duty karyawan yang aktif untuk disimpan minggu ini!");
+        return;
+    }
+
+    const labelPeriode = `${formatTanggalIndo(startDate)} s/d ${formatTanggalIndo(endDate)}`;
+
+    if (gajiArchive[labelPeriode]) {
+        if (!confirm(`Arsip periode [${labelPeriode}] sudah ada. Ingin menimpa dengan rekap jam duty baru?`)) return;
+    }
+
+    gajiArchive[labelPeriode] = {
+        totalDana: formatDolar(Math.round(currentGrandTotalGlobal)),
+        listPenerima: [...dataPenerimaGaji]
+    };
+
+    alert(`🗄️ Sukses! Data periode [${labelPeriode}] tersimpan di arsip riwayat bawah.`);
+
+    document.getElementById('archiveStartDate').value = "";
+    document.getElementById('archiveEndDate').value = "";
+    employees.forEach(emp => { savedDutyTimes[emp.name] = "00:00:00"; });
+    
+    await pushToCloud();
+    renderDashboard();
+    updateKalkulasi();
+});
+
+function updateHistoryDropdown() {
+    const selectEl = document.getElementById('historySelect');
+    const prevValue = selectEl.value;
+    selectEl.innerHTML = '<option value="">-- Pilih Tanggal Arsip --</option>';
+    
+    const dates = Object.keys(gajiArchive);
+    if (dates.length === 0) {
+        selectEl.innerHTML = '<option value="">-- Belum ada arsip tersimpan --</option>';
+        document.getElementById('btnDeleteSelectedArchive').style.display = "none";
+        return;
+    }
+
+    dates.forEach(date => {
+        const opt = document.createElement('option');
+        opt.value = date;
+        opt.innerText = `Periode: ${date}`;
+        if (date === prevValue) opt.selected = true;
+        selectEl.appendChild(opt);
+    });
+}
+
+document.getElementById('historySelect').addEventListener('change', function() {
+    const selectedDate = this.value;
+    const displayArea = document.getElementById('historyDisplayArea');
+    const histRows = document.getElementById('historyRows');
+    const histTotal = document.getElementById('histGrandTotal');
+    const btnDelete = document.getElementById('btnDeleteSelectedArchive');
+
+    if (!selectedDate || !gajiArchive[selectedDate]) {
+        displayArea.style.display = "none";
+        btnDelete.style.display = "none";
+        return;
+    }
+
+    const dataRecord = gajiArchive[selectedDate];
+    histTotal.innerText = dataRecord.totalDana;
+    btnDelete.style.display = "inline-block";
+    
+    let rowsHtml = "";
+    dataRecord.listPenerima.forEach(emp => {
+        rowsHtml += `<tr><td><strong>${emp.name}</strong></td><td><span style="color:var(--gold)">${emp.role}</span></td><td>${emp.duration}</td><td><span style="color:var(--gold); font-weight:bold;">${emp.totalPayout}</span></td></tr>`;
+    });
+
+    histRows.innerHTML = rowsHtml;
+    displayArea.style.display = "block";
+});
+
+document.getElementById('btnDeleteSelectedArchive').addEventListener('click', async function() {
+    const selectedDate = document.getElementById('historySelect').value;
+    if (confirm(`Yakin ingin menghapus permanen seluruh data arsip periode [${selectedDate}]?`)) {
+        delete gajiArchive[selectedDate];
+        document.getElementById('historyDisplayArea').style.display = "none";
+        alert("Arsip berhasil dihapus.");
+        await pushToCloud();
+        renderDashboard();
+    }
+});
+
+function hapusKaryawan(name) {
+    if (confirm(`Apakah anda yakin ingin menghapus "${name}" dari list resto?`)) {
+        employees = employees.filter(emp => emp.name !== name);
+        delete savedDutyTimes[name];
+        pushToCloud();
+        renderDashboard();
+        updateKalkulasi();
+    }
+}
+
+document.getElementById('btnAddMember').addEventListener('click', async function() {
+    const nameInput = document.getElementById('newEmpName');
+    const roleSelect = document.getElementById('newEmpRole');
+    const name = nameInput.value.trim(); const role = roleSelect.value;
+    if (!name || !role) { alert('Tolong isi Nama dan pilih Jabatan!'); return; }
+    if (employees.some(emp => emp.name.toLowerCase() === name.toLowerCase())) { alert('Nama sudah terdaftar!'); return; }
+    employees.push({ name: name, role: role, baseSalary: roleSalaries[role] });
+    nameInput.value = ""; roleSelect.selectedIndex = 0;
+    await pushToCloud();
+    renderDashboard(); 
+    updateKalkulasi();
+});
+
+document.getElementById('btnSharePayout').addEventListener('click', function() {
+    if (dataPenerimaGaji.length === 0) { alert("Belum ada rincian karyawan yang cair gaji!"); return; }
+    let teksLaporan = `====================================\n   REKAP CAIR GAJI DELICIOUS RESTO  \n====================================\n\n`;
+    dataPenerimaGaji.forEach((emp, index) => {
+        teksLaporan += `${index + 1}. Nama: ${emp.name}\n   Jabatan: ${emp.role}\n   Total Waktu Duty: ${emp.duration}\n   Total Gaji Cair: ${emp.totalPayout}\n------------------------------------\n`;
+    });
+    teksLaporan += `\nTotal Dana Pengeluaran Resto: ${document.getElementById('grandTotal').innerText}\n====================================`;
+    navigator.clipboard.writeText(teksLaporan).then(() => { alert("📋 Rincian gaji berhasil disalin!"); });
+});
+
+document.getElementById('btnDownloadImage').addEventListener('click', function() {
+    if (dataPenerimaGaji.length === 0) { alert("Belum ada data karyawan yang cair gaji untuk dibuatkan gambar!"); return; }
+    const targetArea = document.getElementById('payoutCaptureArea');
+    html2canvas(targetArea, { backgroundColor: "#0a0a0a", scale: 2 }).then(canvas => {
+        const imageURI = canvas.toDataURL("image/png");
+        const timestamp = new Date().toLocaleDateString('id-ID').replace(/\//g, '-');
+        const downloadLink = document.createElement('a');
+        downloadLink.href = imageURI;
+        downloadLink.download = `Rekap-Gaji-Delicious-${timestamp}.png`;
+        document.body.appendChild(downloadLink); downloadLink.click(); document.body.removeChild(downloadLink);
+        alert("📸 Gambar rekap sukses di-download!");
+    }).catch(err => { alert("Gagal memproses gambar!"); console.error(err); });
+});
+
+let typingTimer;
+container.addEventListener('input', function() {
+    updateKalkulasi();
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(pushToCloud, 1000); 
+});
+
+pullFromCloud(true);
+
+setInterval(function() {
+    if (document.activeElement.tagName !== 'INPUT') {
+        pullFromCloud(false);
+    }
+}, 4000);
+</script>
+
+</body>
+</html>
